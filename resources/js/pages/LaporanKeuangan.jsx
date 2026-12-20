@@ -1,7 +1,7 @@
 import { router, usePage } from "@inertiajs/react";
 import { useState } from "react";
 import AppLayout from "../Layout/AppLayout";
-import FilterPeriodeModal from "@/components/keuangan/FilterPeriodeModal";
+import FilterPeriodeModal from "@/components/keuangan/FilterperiodeModal";
 import {
     AreaChart,
     Area,
