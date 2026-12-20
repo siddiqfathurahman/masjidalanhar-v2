@@ -229,7 +229,7 @@ Route::prefix('qurban')->group(function () {
         // Route untuk konfigurasi jatah
         Route::post('/jatah-config', [JatahconfigqurbanController::class, 'store'])->name('qurban.jatah.store');
         Route::post('/jatah-config/apply', [JatahconfigqurbanController::class, 'apply'])->name('qurban.jatah.apply');
-
+            
         // Route untuk formula jatah qurban
         Route::get('/formula', [FormulaqurbanController::class, 'index'])->name('qurban.formula.index');
         Route::post('/formula/store', [FormulaqurbanController::class, 'store'])->name('qurban.formula.store');
