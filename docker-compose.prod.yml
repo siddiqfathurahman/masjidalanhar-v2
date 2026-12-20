@@ -48,7 +48,7 @@ services:
     container_name: masjidalanhar-prod-nginx
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-80}:80"
+      - ":80"
     volumes:
       - storage_public:/var/www/html/public/storage:ro
     depends_on:
