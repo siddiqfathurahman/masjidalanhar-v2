@@ -3,7 +3,7 @@ import { Head, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layout/DashboardLayout";
 import CatatTransaksiModal from "@/components/keuangan/CatatTransaksiModal";
 import FilterPeriodeModal from "@/components/keuangan/Filterperiodemodal";
-import TambahKasModal from "@/components/keuangan/TambahKasModal";
+import TambahKasModal from "@/components/keuangan/Tambahkasmodal";
 import {
     AreaChart,
     Area,
