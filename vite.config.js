@@ -12,13 +12,11 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
-    // server: {
-    //     host: "0.0.0.0",
-    //     port: 5173,
-    //     hmr: {
-    //         host: "caylee-galactic-unstructurally.ngrok-free.dev",
-    //         protocol: "wss",
-    //         clientPort: 443,
-    //     },
-    // },
+    server: {
+        host: "0.0.0.0",
+        port: 5173,
+        hmr: {
+            host: "localhost",
+        },
+    },
 });

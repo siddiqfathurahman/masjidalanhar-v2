@@ -1,9 +1,9 @@
     import React, { useState, useMemo, useEffect } from 'react';
     import { router, usePage } from '@inertiajs/react';
     import QurbanLayout from '../../Layout/QurbanLayout';
-import CetakCocard from './CetakCocard';
+    import CetakCocard from './CetakCocard';
 
-    export default function PanitiaQurban({ panitiaqurbans = [] }) {
+    export default function PanitiaQurban({ panitiaqurbans = [], setting = {} }) {
 
     const JABATAN_OPTIONS = [
         'Penasehat',
@@ -68,7 +68,6 @@ import CetakCocard from './CetakCocard';
             { rt: "57", rw: "13" },
         ];
 
-        // ─── Stats ───
         const stats = useMemo(() => {
             const totalJobdesk = new Set(panitiaqurbans.map(r => r.jabatan)).size;
             const sudahAmbil = panitiaqurbans.filter(r => r.sudah_diambil == 1 || r.sudah_diambil === true).length;
@@ -80,8 +79,6 @@ import CetakCocard from './CetakCocard';
             };
         }, [panitiaqurbans]);
 
-        // ─── Pagination ───
-        // ─── Filter ───
         const filtered = useMemo(() => {
             return panitiaqurbans.filter(r => {
                 const matchSearch = !search ||
@@ -96,7 +93,6 @@ import CetakCocard from './CetakCocard';
             });
         }, [panitiaqurbans, search, filterJabatan, filterStatus]);
 
-        // ─── Pagination (ganti yang lama) ───
         const totalPages = Math.max(1, Math.ceil(filtered.length / PER));
         const paginated = filtered.slice((page - 1) * PER, page * PER);
         const showPagination = filtered.length > PER;
@@ -116,7 +112,6 @@ import CetakCocard from './CetakCocard';
             pageNumbers.push(i);
         }
 
-        // ─── Modal helpers ───
         const openAdd = () => {
             setEditData(null);
             setForm({ nama: '', jabatan: '', rt: '', rw: '', sudah_diambil: '0' });
@@ -139,7 +134,6 @@ import CetakCocard from './CetakCocard';
 
         const closeModal = () => setModalOpen(false);
 
-        // ─── Save ───
         const saveData = () => {
             const { nama, jabatan, rt, rw, sudah_diambil } = form;
             if (!nama || !jabatan || !rt || !rw) {
@@ -159,7 +153,6 @@ import CetakCocard from './CetakCocard';
             }
         };
 
-        // ─── Toggle status sudah_diambil ───
         const toggleStatus = (row) => {
             const newStatus = row.sudah_diambil == 1 || row.sudah_diambil === true ? '0' : '1';
             router.post(`/qurban/input/panitia/${row.id}/update`, {
@@ -171,7 +164,6 @@ import CetakCocard from './CetakCocard';
             });
         };
 
-        // ─── Delete ───
         const doDelete = () => {
             router.post(`/qurban/input/panitia/${confirmId}/destroy`, {}, {
                 onSuccess: () => setConfirmId(null),
@@ -180,7 +172,6 @@ import CetakCocard from './CetakCocard';
 
         return (
             <QurbanLayout>
-                {/* Flash */}
                 {flash?.success && (
                     <div className="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">
                         {flash.success}
@@ -192,7 +183,6 @@ import CetakCocard from './CetakCocard';
                     </div>
                 )}
 
-                {/* Header */}
                 <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
                     <h1 className="text-2xl font-bold text-gray-800">Data Panitia Qurban</h1>
                     
@@ -207,7 +197,6 @@ import CetakCocard from './CetakCocard';
                     </button>
                 </div>
 
-                {/* Stats */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     {[
                         {
@@ -271,11 +260,23 @@ import CetakCocard from './CetakCocard';
                 </div>
 
 
-                <div className="mb-2 justify-end items-end flex">
-                    <CetakCocard panitiaqurbans={panitiaqurbans} />
-                </div>
+            <div className="mb-2 justify-end items-end flex gap-2">
+                <a
+                    href={`/panitia/export?${new URLSearchParams({
+                        search,
+                        jabatan: filterJabatan,
+                        status: filterStatus,
+                    }).toString()}`}
+                    className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm"
+                >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H8a2 2 0 01-2-2V5a2 2 0 012-2h6l6 6v11a2 2 0 01-2 2z" />
+                    </svg>
+                    Export Excel
+                </a>
+                <CetakCocard panitiaqurbans={panitiaqurbans} setting={setting} />
+            </div>
 
-                {/* Filter Box */}
             <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4 shadow-sm">
                 <div className="flex flex-wrap gap-3 items-end">
                     <div className="flex-1 min-w-[180px]">
@@ -329,7 +330,6 @@ import CetakCocard from './CetakCocard';
                 </div>
             </div>
 
-                {/* Info row */}
             <div className="text-sm text-gray-500 mb-2">
                 Menampilkan <span className="font-semibold text-gray-700">{start} - {end}</span> dari{' '}
                 <span className="font-semibold text-gray-700">{filtered.length}</span> data
@@ -338,9 +338,8 @@ import CetakCocard from './CetakCocard';
                 )}
             </div>
 
-                {/* Table */}
-                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-                    <table className="w-full text-sm">
+                <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
+                    <table className="min-w-[900px] w-full text-sm">
                         <thead>
                             <tr className="bg-orange-700 text-white">
                                 {['No', 'Nama', 'Jabatan', 'RT/RW', 'Status Ambil', 'Aksi'].map(h => (
@@ -432,7 +431,6 @@ import CetakCocard from './CetakCocard';
                     </table>
                 </div>
 
-                {/* Pagination */}
                 {showPagination && (
                     <div className="flex justify-center items-center gap-1.5 mt-5">
                         <button onClick={() => setPage(1)} disabled={page === 1}
@@ -466,7 +464,6 @@ import CetakCocard from './CetakCocard';
                     </div>
                 )}
 
-                {/* Modal Tambah / Edit */}
                 {modalOpen && (
                     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                         <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl">
@@ -596,7 +593,6 @@ import CetakCocard from './CetakCocard';
                     </div>
                 )}
 
-                {/* Confirm Delete */}
                 {confirmId && (
                     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
                         <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl p-6">

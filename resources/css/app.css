@@ -1,7 +1,48 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:wght@400;600;700&display=swap");
 
 @theme {
-  --font-sans: 'Poppins', sans-serif;
+    --font-sans: "Poppins", sans-serif;
+    --font-second: "Playfair Display", serif;
+    --max-width: 1440px;
+
+    --color-primary: #005239;
+    --color-secondary: #ffdf9b;
 }
 
-@import "tailwindcss"; 
+@import "tailwindcss";
+
+.content {
+    @apply max-w-[var(--max-width)] mx-auto;
+}
+
+@keyframes flash-highlight {
+    0%,
+    100% {
+        background-color: #ffffff;
+    }
+    50% {
+        background-color: #ecfdf5;
+    }
+}
+.ayat-flash {
+    animation: flash-highlight 1s ease-in-out infinite;
+}
+
+          :root { --color-primary:#0d4f3c; --color-second:#b8924a; }
+          .text-primary { color: var(--color-primary); }
+          .bg-primary   { background-color: var(--color-primary); }
+          .text-second  { color: var(--color-second); }
+          /* Prose overrides */
+          .article-body h2 { font-size:1.25rem; font-weight:700; margin:1.5rem 0 0.75rem; color:#111827; }
+          .article-body h3 { font-size:1.1rem; font-weight:700; margin:1.25rem 0 0.5rem; color:#111827; }
+          .article-body p  { margin-bottom:1rem; line-height:1.8; color:#374151; }
+          .article-body ul { list-style:disc; padding-left:1.5rem; margin-bottom:1rem; color:#374151; }
+          .article-body ol { list-style:decimal; padding-left:1.5rem; margin-bottom:1rem; color:#374151; }
+          .article-body li { margin-bottom:0.4rem; line-height:1.7; }
+          .article-body a  { color:var(--color-primary); text-decoration:underline; }
+          .article-body blockquote {
+            border-left:3px solid var(--color-second);
+            padding-left:1rem; margin:1.25rem 0;
+            color:#6b7280; font-style:italic;
+          }
+          .article-body img { border-radius:12px; max-width:100%; margin:1rem 0; }

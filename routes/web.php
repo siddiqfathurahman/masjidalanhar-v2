@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\RealtimequrbanController;
+use App\Http\Controllers\ZakatArchiveController;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PembayarZakatController;
@@ -19,27 +21,97 @@ use App\Http\Controllers\PenerimaqurbanController;
 use App\Http\Controllers\JatahconfigqurbanController;
 use App\Http\Controllers\FormulaqurbanController;
 use App\Http\Controllers\SettingqurbanController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AiController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\BannerController;
+use App\Http\Controllers\AdminKeuanganController;
+use App\Http\Controllers\TransaksiController;
+use App\Http\Controllers\KategoriController;
+use App\Http\Controllers\KasController;    
+use App\Http\Controllers\LaporanKeuanganController;
+use App\Http\Controllers\ZakatHomeController;
 
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-
-
-Route::get('/', function () {
-    return Inertia::render('Home');
+Route::get('/infaqdonasi', function () {
+    return Inertia::render('InfaqDonasi');
 });
 
-Route::prefix('zakat')->group(function () {
-    Route::get('/', function () {
-        return Inertia::render('ZakatHome');
+Route::get('/laporan-keuangan', [LaporanKeuanganController::class, 'index'])->name('laporan.index');
+
+Route::get('/quran', function () {
+    return Inertia::render('Quran');
+});
+
+Route::get('/berita', [NewsController::class, 'publicIndex'])->name('berita.index');
+Route::get('/berita/{slug}', [NewsController::class, 'publicShow'])->name('berita.show');
+Route::post('/berita/{slug}/like', [NewsController::class, 'addLike'])->name('berita.like');
+Route::post('/berita/{slug}/komentar', [CommentController::class, 'store'])->name('berita.comment.store');
+
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware(['auth', 'role:super admin,admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index']);
+
+    //  keuangan
+    Route::get('/keuangan', [AdminKeuanganController::class, 'index'])->name('admin.keuangan.dashboard');
+
+
+    Route::prefix('keuangan')->name('admin.keuangan.')->group(function () {
+        Route::get('/transaksi', [TransaksiController::class, 'index'])->name('transaksi.index');
+        Route::post('/transaksi', [TransaksiController::class, 'store'])->name('transaksi.store');
+        Route::post('/transaksi/{transaksi}/update', [TransaksiController::class, 'update'])->name('transaksi.update');
+        Route::post('/transaksi/{transaksi}/destroy', [TransaksiController::class, 'destroy'])->name('transaksi.destroy');
+
+        Route::post('/kategori/quick', [KategoriController::class, 'quickStore'])->name('kategori.quick');
+        Route::post('/kas/quick', [KasController::class, 'quickStore'])->name('kas.quick');
     });
 
-    Route::prefix('input')->group(function () {
+    Route::get('/user', [UserController::class, 'index'])->name('users.index');
+    Route::post('/user', [UserController::class, 'store'])->name('users.store');
+    Route::post('/user/{id}/update', [UserController::class, 'update'])->name('users.update');
+    Route::post('/user/{id}/delete', [UserController::class, 'destroy'])->name('users.destroy');
+ 
+    Route::get('/berita', [NewsController::class, 'adminIndex'])->name('news.index');
+    Route::get('/berita/add', [NewsController::class, 'create'])->name('news.create');
+    Route::post('/berita', [NewsController::class, 'store'])->name('news.store');
+    Route::get('/berita/{news}/edit', [NewsController::class, 'edit'])->name('news.edit');
+    Route::post('/berita/{news}/update', [NewsController::class, 'update'])->name('news.update');
+    Route::post('/berita/{news}', [NewsController::class, 'destroy'])->name('news.destroy');
+    Route::get('/berita/{slug}/komentar', [CommentController::class, 'adminIndex'])->name('admin.comments');
+    Route::delete('/komentar/{comment}', [CommentController::class, 'destroy'])->name('admin.comments.destroy');
+    Route::post('/ai/generate-news', [AiController::class, 'generateNews'])->name('ai.generate-news');
+
+
+    Route::get('/iklan', [BannerController::class, 'index'])->name('admin.iklan');
+    Route::post('/iklan', [BannerController::class, 'store'])->name('admin.iklan.store');
+    Route::post('/iklan/{banner}', [BannerController::class, 'update'])->name('admin.iklan.update');
+    Route::post('/iklan/{banner}/toggle', [BannerController::class, 'toggleActive'])->name('admin.iklan.toggle');
+    Route::delete('/iklan/{banner}', [BannerController::class, 'destroy'])->name('admin.iklan.destroy');
+});
+
+
+Route::prefix('zakat')->group(function () {
+    Route::get('/', [ZakatHomeController::class, 'index'])->name('zakat.home');
+    Route::get('/archive/{id}/download', [\App\Http\Controllers\ZakatArchiveController::class, 'download'])->name('zakat.archive.download');
+    Route::get('/archive/{id}/download-public', [ZakatArchiveController::class, 'downloadPublic'])->name('zakat.archive.download-public');
+
+    Route::middleware(['auth', 'role:super admin,admin,zakat'])->prefix('input')->group(function () {
         Route::get('/', function () {
             $setting = SettingBeras::first() ?? SettingBeras::create([
                 'harga_per_kg' => 0,
                 'harga_2_5kg' => 0,
             ]);
             
-            return Inertia::render('InputZakat', [
+            return Inertia::render('zakat/InputZakat', [
                 'setting' => $setting,
             ]);
         });
@@ -80,6 +152,11 @@ Route::prefix('zakat')->group(function () {
         Route::post('/setting-beras', [\App\Http\Controllers\SettingBerasController::class, 'store'])->name('setting-beras.store');
         Route::post('/setting-beras/{id}/update', [\App\Http\Controllers\SettingBerasController::class, 'update'])->name('setting-beras.update');
 
+        // Route untuk pengarsipan
+        Route::post('/archive', [\App\Http\Controllers\ZakatArchiveController::class, 'archive'])->name('zakat.archive.store');
+        Route::post('/archive/{id}/destroy', [\App\Http\Controllers\ZakatArchiveController::class, 'destroy'])->name('zakat.archive.destroy');
+        
+
         // Route untuk laporan belanja
         Route::get('/laporan-belanja', [LaporanBelanjaController::class, 'index'])->name('laporan-belanja.index');
         Route::post('/laporan-belanja', [LaporanBelanjaController::class, 'store'])->name('laporan-belanja.store');
@@ -98,11 +175,11 @@ Route::prefix('zakat')->group(function () {
 
 // qurban route
 Route::prefix('qurban')->group(function () {
-    Route::get('/', function () {
-        return Inertia::render('QurbanHome');
-    });
+    Route::get('/', [\App\Http\Controllers\QurbanHomeController::class, 'index'])->name('qurban.home');
+    Route::get('/archive/{id}/download-public', [\App\Http\Controllers\QurbanArchiveController::class, 'downloadPublic'])->name('qurban.archive.download-public');
+    Route::get('/archive/{id}/download', [\App\Http\Controllers\QurbanArchiveController::class, 'download'])->middleware(['auth', 'role:super admin,admin,qurban'])->name('qurban.archive.download');
 
-    Route::prefix('input')->group(function () {
+    Route::middleware(['auth', 'role:super admin,admin,qurban'])->prefix('input')->group(function () {
         Route::get('/', function () {
             return Inertia::render('qurban/InputQurban');
         });
@@ -120,6 +197,13 @@ Route::prefix('qurban')->group(function () {
         Route::post('/shohibul/{shohibulqurban}/update', [ShohibulqurbanController::class, 'update'])->name('shohibul.update');
         Route::post('/shohibul/{shohibulqurban}/destroy', [ShohibulqurbanController::class, 'destroy'])->name('shohibul.destroy');
 
+        // realtime monitoring qurban
+        Route::get('/realtime', [RealtimequrbanController::class, 'index'])->name('qurban.realtime.index');
+        Route::post('/realtime/sembelih/{realtimeQurban}', [RealtimequrbanController::class, 'updateSembelih'])->name('qurban.realtime.sembelih');
+        Route::post('/realtime/potong/{realtimeQurban}', [RealtimequrbanController::class, 'updatePotong'])->name('qurban.realtime.potong');
+        Route::post('/realtime/timbang/{realtimeQurban}', [RealtimequrbanController::class, 'updateTimbang'])->name('qurban.realtime.timbang');
+        Route::post('/realtime/kirim/{shohibulqurban}', [RealtimequrbanController::class, 'updateKirim'])->name('qurban.realtime.kirim');
+
         // jatah lembaga qurban
         Route::get('/jatah-lembaga', [JatahlembagaqurbanController::class, 'index'])->name('jatah-lembaga.index');
         Route::post('/jatah-lembaga/store', [JatahlembagaqurbanController::class, 'store'])->name('jatah-lembaga.store');
@@ -132,6 +216,8 @@ Route::prefix('qurban')->group(function () {
         Route::post('/panitia/{panitiaqurban}/update', [PanitiaqurbanController::class, 'update'])->name('panitia.update');
         Route::post('/panitia/{panitiaqurban}/destroy', [PanitiaqurbanController::class, 'destroy'])->name('panitia.destroy');
 
+        Route::get('/panitia/export', [PanitiaqurbanController::class, 'export'])->name('panitia.export');
+
         // penerima qurban
         Route::get('/penerima/print', [PenerimaqurbanController::class, 'print'])->name('penerima.qurban.print');
         Route::get('/penerima', [PenerimaqurbanController::class, 'index'])->name('penerima.index');
@@ -143,7 +229,7 @@ Route::prefix('qurban')->group(function () {
         // Route untuk konfigurasi jatah
         Route::post('/jatah-config', [JatahconfigqurbanController::class, 'store'])->name('qurban.jatah.store');
         Route::post('/jatah-config/apply', [JatahconfigqurbanController::class, 'apply'])->name('qurban.jatah.apply');
-
+            
         // Route untuk formula jatah qurban
         Route::get('/formula', [FormulaqurbanController::class, 'index'])->name('qurban.formula.index');
         Route::post('/formula/store', [FormulaqurbanController::class, 'store'])->name('qurban.formula.store');
@@ -160,5 +246,9 @@ Route::prefix('qurban')->group(function () {
         Route::post('/setting/{settingqurban}/destroy', [SettingqurbanController::class, 'destroy'])->name('setting.destroy');
         Route::post('/setting/printer', [SettingqurbanController::class, 'updatePrinter'])->name('setting.qurban.printer.update');
         Route::post('/setting/printer/disconnect', [SettingqurbanController::class, 'disconnectPrinter'])->name('setting.qurban.printer.disconnect');
+
+        // pengarsipan qurban
+        Route::post('/archive', [\App\Http\Controllers\QurbanArchiveController::class, 'archive'])->name('qurban.archive.store');
+        Route::post('/archive/{id}/destroy', [\App\Http\Controllers\QurbanArchiveController::class, 'destroy'])->name('qurban.archive.destroy');
     });
 });

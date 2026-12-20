@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
+import { router } from '@inertiajs/react';
 import QurbanLayout from '../../Layout/QurbanLayout';
+import { useRealtimeChannel } from '../../hooks/useRealtime';
 
 export default function Dashboard({
     totalBungkus = 0,
@@ -8,7 +10,8 @@ export default function Dashboard({
     bungkusKambing = 0,
     jumlahKambing = 0,
     penjualanKulit = '0',
-    rtData = []
+    rtData = [],
+    noteKulit = ''
 }) {
     const [selectedRT, setSelectedRT] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
@@ -22,6 +25,20 @@ export default function Dashboard({
         setModalOpen(false);
         setTimeout(() => setSelectedRT(null), 300);
     };
+
+    // Refresh khusus rtData saat ada perubahan status penerima (klaim/shohibul)
+    // dari halaman manapun (PenerimaQurban, scan QR, dsb). Cukup reload field
+    // ini saja karena field lain (bungkus, jumlah hewan) tidak dipengaruhi
+    // oleh perubahan status penerima.
+    const refreshRtData = useCallback(() => {
+        router.reload({
+            only: ['rtData'],
+            preserveScroll: true,
+            preserveState: true,
+        });
+    }, []);
+
+    useRealtimeChannel('penerima-qurban', 'penerima-qurban.updated', refreshRtData);
 
     const sudahPersen = selectedRT
         ? Math.round((selectedRT.sudahAmbil / (selectedRT.total || 1)) * 100)
@@ -87,7 +104,7 @@ export default function Dashboard({
                     <p className="text-xs font-semibold uppercase tracking-widest mb-3 text-gray-500">
                         Jatah bungkus per RT
                     </p>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid md:grid-cols-4 grid-cols-2 gap-2">
                         {rtData.map((item, index) => {
                             const persen = Math.round(((item.sudahAmbil ?? 0) / (item.total || 1)) * 100);
                             return (
@@ -106,7 +123,6 @@ export default function Dashboard({
                                     <p className="text-3xl font-bold text-blue-700 leading-none">{item.kambing}</p>
                                     <p className="text-xs text-blue-500 font-medium mb-2">kambing</p>
 
-                                    {/* Progress mini */}
                                     {item.total > 0 && (
                                         <div className="w-full">
                                             <div className="w-full bg-gray-100 rounded-full h-1.5">
@@ -131,7 +147,7 @@ export default function Dashboard({
                         </div>
                         <div>
                             <p className="text-xs font-semibold text-orange-700 uppercase tracking-wide">Penjualan Kulit</p>
-                            <p className="text-xs text-orange-500">hasil penjualan kulit hewan</p>
+                            <p className="text-xs text-orange-500">Note : {noteKulit}</p>
                         </div>
                     </div>
                     <div className="text-right">
@@ -141,7 +157,6 @@ export default function Dashboard({
                 </div>
             </div>
 
-            {/* ===== MODAL DETAIL RT ===== */}
             {modalOpen && selectedRT && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -152,7 +167,6 @@ export default function Dashboard({
                         className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"
                         style={{ animation: 'modalIn 0.25s ease-out' }}
                     >
-                        {/* Header Modal */}
                         <div className="bg-orange-700 px-6 py-4 flex items-center justify-between">
                             <div>
                                 <h2 className="text-white text-2xl font-bold">{selectedRT.rt}</h2>
@@ -165,7 +179,6 @@ export default function Dashboard({
                             </button>
                         </div>
 
-                        {/* Stats Row */}
                         <div className="grid grid-cols-3 divide-x divide-gray-100 bg-gray-50 border-b border-gray-200">
                             <div className="px-4 py-3 text-center">
                                 <p className="text-2xl font-bold text-gray-800">{selectedRT.total ?? 0}</p>
@@ -181,7 +194,6 @@ export default function Dashboard({
                             </div>
                         </div>
 
-                        {/* Progress Bar */}
                         <div className="px-6 py-3 border-b border-gray-100">
                             <div className="flex justify-between text-xs text-gray-500 mb-1">
                                 <span>Progress Pengambilan</span>
@@ -240,46 +252,8 @@ export default function Dashboard({
                                     </div>
                                 )}
                             </div>
-
-                            {/* Sudah Ambil
-                            {(selectedRT.listSudah ?? []).length > 0 && (
-                                <div>
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-green-400 inline-block" />
-                                        <h3 className="text-sm font-semibold text-green-600 uppercase tracking-wide">
-                                            Sudah Mengambil ({selectedRT.sudahAmbil ?? 0})
-                                        </h3>
-                                    </div>
-                                    <div className="space-y-1.5">
-                                        {(selectedRT.listSudah ?? []).map((p, i) => (
-                                            <div
-                                                key={i}
-                                                className="flex items-center justify-between bg-green-50 border border-green-100 rounded-lg px-3 py-2"
-                                            >
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-green-500 text-sm">✓</span>
-                                                    <span className="text-sm text-gray-600 line-through decoration-gray-400">{p.nama}</span>
-                                                </div>
-                                                <div className="flex gap-1.5 text-[10px]">
-                                                    {p.sapi > 0 && (
-                                                        <span className="bg-yellow-50 text-yellow-600 px-2 py-0.5 rounded-full">
-                                                            🐄 {p.sapi}
-                                                        </span>
-                                                    )}
-                                                    {p.kambing > 0 && (
-                                                        <span className="bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">
-                                                            🐐 {p.kambing}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )} */}
                         </div>
 
-                        {/* Footer */}
                         <div className="px-6 py-3 border-t border-gray-100 bg-gray-50">
                             <button
                                 onClick={closeModal}
@@ -293,7 +267,6 @@ export default function Dashboard({
                 </div>
             )}
 
-            {/* Animasi modal */}
             <style>{`
                 @keyframes modalIn {
                     from { opacity: 0; transform: scale(0.92) translateY(16px); }
