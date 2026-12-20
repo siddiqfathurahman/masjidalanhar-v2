@@ -92,8 +92,8 @@ COPY . .
 # Copy built frontend assets from node-builder
 COPY --from=node-builder /app/public/build ./public/build
 
-# Finish composer autoload & discovery
-RUN composer dump-autoload --optimize --no-interaction
+# Finish composer autoload & discovery (disable reverb broadcaster during build when .env is absent)
+RUN BROADCAST_DRIVER=null BROADCAST_CONNECTION=null composer dump-autoload --optimize --no-interaction
 
 # Ensure writable directories
 RUN mkdir -p storage/framework/cache/data \
