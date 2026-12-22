@@ -18,7 +18,8 @@ class DashboardController extends Controller
         $pembayarZakat = PembayarZakat::all();
 
         // Harga beras (Rp / KG)
-        $hargaBeras = optional(SettingBeras::first())->harga_per_kg ?: 1;
+        $hargaBerasRaw = (float) optional(SettingBeras::first())->harga_per_kg;
+        $hargaBeras = $hargaBerasRaw > 0 ? $hargaBerasRaw : 1;
 
         // Total uang (Rp)
         $totalUangRp = $pembayarZakat

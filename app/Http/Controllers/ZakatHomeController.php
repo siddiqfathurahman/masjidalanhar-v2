@@ -17,8 +17,8 @@ class ZakatHomeController extends Controller
         $pembayarZakat = PembayarZakat::all();
 
         $settingBeras    = SettingBeras::first();
-        $hargaBeras      = optional($settingBeras)->harga_per_kg ?: 1;
         $hargaBerasPerKg = (float) (optional($settingBeras)->harga_per_kg ?? 0);
+        $hargaBeras      = $hargaBerasPerKg > 0 ? $hargaBerasPerKg : 1;
         $hargaPer25Kg    = (float) (optional($settingBeras)->harga_2_5kg ?? 0);
 
         
