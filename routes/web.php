@@ -107,8 +107,10 @@ Route::prefix('zakat')->group(function () {
     Route::middleware(['auth', 'role:super admin,admin,zakat'])->prefix('input')->group(function () {
         Route::get('/', function () {
             $setting = SettingBeras::first() ?? SettingBeras::create([
+                'toko' => '-',
                 'harga_per_kg' => 0,
                 'harga_2_5kg' => 0,
+                'harga_sak' => '0',
             ]);
             
             return Inertia::render('zakat/InputZakat', [
