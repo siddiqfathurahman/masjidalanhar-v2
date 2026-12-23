@@ -7,7 +7,7 @@ window.Pusher = Pusher;
 
 window.Echo = new Echo({
   broadcaster: "pusher",
-  key: import.meta.env.VITE_PUSHER_APP_KEY || "zakat-key",
+  key: import.meta.env.VITE_PUSHER_APP_KEY || "masjidalanhar-key",
   
   cluster: "mt1",
   wsHost: window.location.hostname,
