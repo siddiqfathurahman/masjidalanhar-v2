@@ -1,0 +1,30 @@
+{$APP_DOMAIN:alanhar.my.id} {
+	encode zstd gzip
+
+	# Proxy Laravel Reverb WebSocket
+	handle /app* {
+		reverse_proxy reverb:8081
+	}
+
+	# Proxy aplikasi Laravel ke Nginx
+	handle {
+		reverse_proxy nginx:80
+	}
+}
+
+www.{$APP_DOMAIN:alanhar.my.id} {
+	redir https://{$APP_DOMAIN:alanhar.my.id}{uri} permanent
+}
+
+# Fallback akses HTTP via IP VPS langsung
+:80 {
+	encode zstd gzip
+
+	handle /app* {
+		reverse_proxy reverb:8081
+	}
+
+	handle {
+		reverse_proxy nginx:80
+	}
+}
